@@ -4,6 +4,8 @@ import type { CompileResult, EvaluationCaseResult, EvaluationMetrics, PipelineTr
 import { AppRenderer } from "./runtime/AppRenderer";
 import "./styles.css";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "";
+
 const samplePrompts = [
   {
     label: "CRM",
@@ -311,7 +313,7 @@ export function App() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("/generate", {
+      const response = await fetch(`${API_BASE_URL}/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: trimmedPrompt })
@@ -339,7 +341,7 @@ export function App() {
     setEvaluationError(null);
     setEvaluationLoading(true);
     try {
-      const response = await fetch("/evaluate", {
+      const response = await fetch(`${API_BASE_URL}/evaluate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ category: "all" })
@@ -454,4 +456,5 @@ export function App() {
     </main>
   );
 }
+
 
