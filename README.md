@@ -259,3 +259,65 @@ Allowed categories: `all`, `product`, `edge_case`.
 - Snapshot tests for representative AppSpecs
 - Export/import AppSpec files
 - Visual diff of repairs between draft and final specs
+
+## Deployment
+
+### Backend on Render
+
+Create a Render Web Service from this repository.
+
+Build command:
+
+```bash
+npm install && npm run build:api
+```
+
+Start command:
+
+```bash
+npm run start:api
+```
+
+Recommended environment variables:
+
+```bash
+NODE_ENV=production
+LLM_MODE=mock
+LLM_PROVIDER=openai_compatible
+LLM_API_KEY=
+LLM_BASE_URL=
+LLM_MODEL=
+LLM_TEMPERATURE=0.1
+```
+
+Render provides `PORT`; the Fastify server listens on `process.env.PORT || 3000` and binds to `0.0.0.0` in production.
+
+Health check path:
+
+```text
+/health
+```
+
+### Frontend on Vercel
+
+Create a Vercel project using the `apps/web` workspace.
+
+Build command:
+
+```bash
+npm run build:web
+```
+
+Output directory:
+
+```text
+apps/web/dist
+```
+
+Environment variable:
+
+```bash
+VITE_API_URL=https://your-render-backend-url.onrender.com
+```
+
+If `VITE_API_URL` is not set, the frontend falls back to local proxy paths such as `/generate` and `/evaluate` for development.

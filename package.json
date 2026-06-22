@@ -8,7 +8,10 @@
                     "build":  "npm run build --workspaces",
                     "dev:api":  "npm run dev --workspace @appspec/api",
                     "dev:web":  "npm run dev --workspace @appspec/web",
-                    "typecheck":  "npm run typecheck --workspaces"
+                    "typecheck":  "npm run typecheck --workspaces",
+                    "build:api":  "npm run build --workspace @appspec/api",
+                    "start:api":  "npm run start --workspace @appspec/api",
+                    "build:web":  "npm run build --workspace @appspec/web"
                 },
     "workspaces":  [
                        "packages/*",
