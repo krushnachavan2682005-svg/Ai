@@ -19,7 +19,7 @@ export const evaluateRoute: FastifyPluginAsync = async (server) => {
     }
 
     try {
-      const metrics = runEvaluation(parsed.data.category);
+      const metrics = await runEvaluation(parsed.data.category);
       return reply.send(metrics);
     } catch (error) {
       request.log.error({ error }, "Failed to run evaluation");
@@ -30,3 +30,4 @@ export const evaluateRoute: FastifyPluginAsync = async (server) => {
     }
   });
 };
+

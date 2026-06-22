@@ -36,6 +36,14 @@ const tabs: Array<{ id: TabId; label: string }> = [
   { id: "trace", label: "Pipeline Trace" }
 ];
 
+function compilerModeLabel(result: CompileResult | null): string | null {
+  const modeTrace = result?.pipelineTrace.find((item) => item.stage === "llm_mode");
+  if (!modeTrace) {
+    return null;
+  }
+  return modeTrace.summary.includes("Mode: llm") ? "Mode: LLM assisted" : "Mode: Mock deterministic";
+}
+
 function statusClass(status: string): string {
   if (status === "PASS") {
     return "badge badge-pass";
@@ -130,6 +138,16 @@ function ValidationReportView({ result }: { result: CompileResult }) {
   );
 }
 
+function traceStatusClass(status: PipelineTraceItem["status"]): string {
+  if (status === "completed") {
+    return "badge badge-pass";
+  }
+  if (status === "fallback") {
+    return "badge badge-repaired";
+  }
+  return "badge badge-failed";
+}
+
 function PipelineTrace({ trace }: { trace: PipelineTraceItem[] }) {
   return (
     <div className="trace-list">
@@ -139,7 +157,7 @@ function PipelineTrace({ trace }: { trace: PipelineTraceItem[] }) {
           <div>
             <div className="trace-heading">
               <strong>{item.stage.replaceAll("_", " ")}</strong>
-              <span className={item.status === "completed" ? "badge badge-pass" : "badge badge-failed"}>{item.status}</span>
+              <span className={traceStatusClass(item.status)}>{item.status}</span>
             </div>
             <p>{item.summary}</p>
           </div>
@@ -279,6 +297,7 @@ export function App() {
   const [evaluationError, setEvaluationError] = useState<string | null>(null);
 
   const formattedJson = useMemo(() => result ? JSON.stringify(result.appSpec, null, 2) : "", [result]);
+  const compilerMode = compilerModeLabel(result);
 
   async function generateAppSpec() {
     const trimmedPrompt = prompt.trim();
@@ -356,7 +375,10 @@ export function App() {
           <h1>AppSpec Compiler</h1>
           <p>Natural language → validated executable app configuration</p>
         </div>
-        {result && <span className={statusClass(result.validationReport.status)}>{result.validationReport.status}</span>}
+        <div className="topbar-badges">
+          {compilerMode && <span className="badge badge-neutral">{compilerMode}</span>}
+          {result && <span className={statusClass(result.validationReport.status)}>{result.validationReport.status}</span>}
+        </div>
       </header>
 
       <section className="workspace-grid">
@@ -432,3 +454,4 @@ export function App() {
     </main>
   );
 }
+

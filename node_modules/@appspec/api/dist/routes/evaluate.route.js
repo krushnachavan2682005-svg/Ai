@@ -14,7 +14,7 @@ export const evaluateRoute = async (server) => {
             });
         }
         try {
-            const metrics = runEvaluation(parsed.data.category);
+            const metrics = await runEvaluation(parsed.data.category);
             return reply.send(metrics);
         }
         catch (error) {

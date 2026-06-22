@@ -60,18 +60,19 @@ function incrementFailureCounts(counts: Record<string, number>, failureTypes: st
   }
 }
 
-export function runEvaluation(category: EvaluationCategory = "all"): EvaluationMetrics {
+export async function runEvaluation(category: EvaluationCategory = "all"): Promise<EvaluationMetrics> {
   const cases = selectedCases(category);
   const failureTypes: Record<string, number> = {};
+  const results: EvaluationCaseResult[] = [];
 
-  const results = cases.map((item): EvaluationCaseResult => {
+  for (const item of cases) {
     const start = Date.now();
-    const compiled = compileAppSpec(item.prompt);
+    const compiled = await compileAppSpec(item.prompt);
     const latencyMs = Date.now() - start;
     const caseFailureTypes = [...new Set(compiled.validationReport.errors.map((error) => error.code))];
     incrementFailureCounts(failureTypes, caseFailureTypes);
 
-    return {
+    results.push({
       id: item.id,
       category: item.category,
       prompt: item.prompt,
@@ -87,8 +88,8 @@ export function runEvaluation(category: EvaluationCategory = "all"): EvaluationM
       pageCount: compiled.appSpec.pages.length,
       entityCount: compiled.appSpec.dataModel.length,
       repairHistory: compiled.repairHistory
-    };
-  });
+    });
+  }
 
   const totalCases = results.length;
   const successCount = results.filter((result) => result.executable && (result.status === "PASS" || result.status === "REPAIRED")).length;
@@ -113,4 +114,3 @@ export function runEvaluation(category: EvaluationCategory = "all"): EvaluationM
     results
   };
 }
-

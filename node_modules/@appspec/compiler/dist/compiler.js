@@ -1,11 +1,26 @@
+import { z } from "zod";
+import { getCompilerConfig, hasUsableLlmConfig } from "./config/compiler-config.js";
+import { OpenAICompatibleClient } from "./llm/openai-compatible-client.js";
 import { repairSpec } from "./repair/repair-engine.js";
 import { simulateExecution } from "./runtime/simulate-execution.js";
 import { extractIntent } from "./stages/intent-extractor.js";
 import { refineSpec } from "./stages/refiner.js";
 import { generateSchemaDraft } from "./stages/schema-generator.js";
 import { designSystem } from "./stages/system-designer.js";
+import { validateUnknownWithZod } from "./utils/json-safety.js";
 import { appSpecSchema } from "./validator/app-spec.schema.js";
 import { validateCrossLayerReferences } from "./validator/cross-layer-validator.js";
+const intentSchema = z.object({
+    appType: z.enum(["crm", "inventory", "lms", "ecommerce", "clinic", "support", "expense", "project", "event", "job_portal", "generic"]),
+    entities: z.array(z.string().min(1)),
+    roles: z.array(z.string().min(1)),
+    features: z.array(z.string().min(1)),
+    requiresAuth: z.boolean(),
+    requiresBilling: z.boolean(),
+    requiresAnalytics: z.boolean(),
+    ambiguityLevel: z.enum(["low", "medium", "high"]),
+    assumptions: z.array(z.string().min(1))
+});
 function trace(stage, summary, status = "completed") {
     return { stage, status, summary };
 }
@@ -44,15 +59,94 @@ function report(status, errors, warnings, repairHistory, retryCount, executable)
         executable
     };
 }
-export function compileAppSpec(prompt) {
+function uniqueSorted(values) {
+    return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort();
+}
+function normalizeIntent(rawPrompt, value) {
+    const parsed = validateUnknownWithZod(intentSchema, value);
+    if (!parsed.ok) {
+        return { ok: false, error: parsed.error };
+    }
+    return {
+        ok: true,
+        intent: {
+            rawPrompt,
+            appType: parsed.value.appType,
+            entities: uniqueSorted(parsed.value.entities.length > 0 ? parsed.value.entities : ["records"]),
+            roles: uniqueSorted(parsed.value.roles.length > 0 ? parsed.value.roles : ["user"]),
+            features: uniqueSorted(parsed.value.features),
+            requiresAuth: parsed.value.requiresAuth,
+            requiresBilling: parsed.value.requiresBilling,
+            requiresAnalytics: parsed.value.requiresAnalytics,
+            ambiguityLevel: parsed.value.ambiguityLevel,
+            assumptions: [
+                ...parsed.value.assumptions,
+                "Intent was proposed by an LLM and normalized before deterministic design generation."
+            ]
+        }
+    };
+}
+async function extractIntentForMode(prompt, pipelineTrace) {
+    const config = getCompilerConfig();
+    pipelineTrace.push(trace("llm_mode", `Mode: ${config.llmMode}; provider: ${config.llmProvider}.`));
+    if (config.llmMode !== "llm") {
+        const intent = extractIntent(prompt);
+        pipelineTrace.push(trace("intent_extraction", `Detected ${intent.appType} app with deterministic parser.`));
+        return intent;
+    }
+    if (!hasUsableLlmConfig(config)) {
+        const intent = extractIntent(prompt);
+        pipelineTrace.push(trace("llm_intent_extraction", "LLM mode requested, but API key, base URL, or model is missing; used deterministic intent extractor instead.", "fallback"));
+        return intent;
+    }
+    try {
+        const llmApiKey = config.llmApiKey;
+        const llmBaseUrl = config.llmBaseUrl;
+        const llmModel = config.llmModel;
+        if (!llmApiKey || !llmBaseUrl || !llmModel) {
+            throw new Error("LLM config became unavailable after validation");
+        }
+        const client = new OpenAICompatibleClient({
+            llmApiKey,
+            llmBaseUrl,
+            llmModel,
+            llmTemperature: config.llmTemperature
+        });
+        const output = await client.generateStructuredJson({
+            schemaName: "ExtractedIntent",
+            systemPrompt: [
+                "You extract product intent for an AppSpec compiler.",
+                "Return JSON only. Do not generate code.",
+                "Use lower_snake_case entity and feature names.",
+                "Allowed appType values: crm, inventory, lms, ecommerce, clinic, support, expense, project, event, job_portal, generic.",
+                "Include entities, roles, features, requiresAuth, requiresBilling, requiresAnalytics, ambiguityLevel, assumptions."
+            ].join(" "),
+            userPrompt: prompt
+        });
+        const normalized = normalizeIntent(prompt, output);
+        if (!normalized.ok) {
+            const intent = extractIntent(prompt);
+            pipelineTrace.push(trace("llm_intent_extraction", `LLM intent failed validation (${normalized.error}); used deterministic intent extractor instead.`, "fallback"));
+            return intent;
+        }
+        pipelineTrace.push(trace("llm_intent_extraction", `LLM intent accepted for ${normalized.intent.appType} with ${normalized.intent.entities.length} entities.`));
+        return normalized.intent;
+    }
+    catch (error) {
+        const intent = extractIntent(prompt);
+        const message = error instanceof Error ? error.message : "unknown LLM error";
+        pipelineTrace.push(trace("llm_intent_extraction", `LLM intent extraction failed (${message}); used deterministic intent extractor instead.`, "fallback"));
+        return intent;
+    }
+}
+export async function compileAppSpec(prompt) {
     const pipelineTrace = [];
     const repairHistory = [];
-    const intent = extractIntent(prompt);
-    pipelineTrace.push(trace("intent_extraction", `Detected ${intent.appType} app with features: ${intent.features.join(", ") || "none"}.`));
+    const intent = await extractIntentForMode(prompt, pipelineTrace);
     const design = designSystem(intent);
     pipelineTrace.push(trace("system_design", `Designed ${design.entities.length} entities, ${design.pages.length} pages, ${design.roles.length} roles.`));
     const draft = generateSchemaDraft(design);
-    pipelineTrace.push(trace("schema_generation", `Generated AppSpec draft with ${draft.apis.length} APIs.`));
+    pipelineTrace.push(trace("schema_generation", `Generated deterministic AppSpec draft with ${draft.apis.length} APIs. LLM schema generation is intentionally disabled for reliability.`));
     let appSpec = refineSpec(draft);
     pipelineTrace.push(trace("refinement", "Normalized names, routes, roles, CRUD APIs, and runtime navigation."));
     let validation = validateSpec(appSpec);

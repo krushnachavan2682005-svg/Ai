@@ -19,7 +19,7 @@ export const generateRoute: FastifyPluginAsync = async (server) => {
     }
 
     try {
-      const result = compileAppSpec(parsed.data.prompt);
+      const result = await compileAppSpec(parsed.data.prompt);
       return reply.send(result);
     } catch (error) {
       request.log.error({ error }, "Failed to compile AppSpec");
@@ -30,3 +30,4 @@ export const generateRoute: FastifyPluginAsync = async (server) => {
     }
   });
 };
+

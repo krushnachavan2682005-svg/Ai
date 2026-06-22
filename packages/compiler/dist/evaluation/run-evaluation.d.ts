@@ -30,4 +30,4 @@ export interface EvaluationMetrics {
     executableCount: number;
     results: EvaluationCaseResult[];
 }
-export declare function runEvaluation(category?: EvaluationCategory): EvaluationMetrics;
+export declare function runEvaluation(category?: EvaluationCategory): Promise<EvaluationMetrics>;

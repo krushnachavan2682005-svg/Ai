@@ -164,7 +164,7 @@ export interface RepairHistoryItem {
 
 export interface PipelineTraceItem {
   stage: string;
-  status: "completed" | "failed";
+  status: "completed" | "failed" | "fallback";
   summary: string;
 }
 
@@ -175,3 +175,4 @@ export interface CompileResult {
   executable: boolean;
   pipelineTrace: PipelineTraceItem[];
 }
+

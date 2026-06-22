@@ -284,9 +284,9 @@ export declare const apiResourceSchema: z.ZodObject<{
     protected: z.ZodBoolean;
     roles: z.ZodArray<z.ZodString, "many">;
 }, "strip", z.ZodTypeAny, {
+    method: "POST" | "GET" | "PUT" | "DELETE";
     id: string;
     operation: "list" | "read" | "create" | "update" | "delete";
-    method: "GET" | "POST" | "PUT" | "DELETE";
     entity: string;
     path: string;
     protected: boolean;
@@ -294,9 +294,9 @@ export declare const apiResourceSchema: z.ZodObject<{
     responseFields: string[];
     roles: string[];
 }, {
+    method: "POST" | "GET" | "PUT" | "DELETE";
     id: string;
     operation: "list" | "read" | "create" | "update" | "delete";
-    method: "GET" | "POST" | "PUT" | "DELETE";
     entity: string;
     path: string;
     protected: boolean;
@@ -682,9 +682,9 @@ export declare const appSpecSchema: z.ZodObject<{
         protected: z.ZodBoolean;
         roles: z.ZodArray<z.ZodString, "many">;
     }, "strip", z.ZodTypeAny, {
+        method: "POST" | "GET" | "PUT" | "DELETE";
         id: string;
         operation: "list" | "read" | "create" | "update" | "delete";
-        method: "GET" | "POST" | "PUT" | "DELETE";
         entity: string;
         path: string;
         protected: boolean;
@@ -692,9 +692,9 @@ export declare const appSpecSchema: z.ZodObject<{
         responseFields: string[];
         roles: string[];
     }, {
+        method: "POST" | "GET" | "PUT" | "DELETE";
         id: string;
         operation: "list" | "read" | "create" | "update" | "delete";
-        method: "GET" | "POST" | "PUT" | "DELETE";
         entity: string;
         path: string;
         protected: boolean;
@@ -927,9 +927,9 @@ export declare const appSpecSchema: z.ZodObject<{
         entity?: string | undefined;
     }[];
     apis: {
+        method: "POST" | "GET" | "PUT" | "DELETE";
         id: string;
         operation: "list" | "read" | "create" | "update" | "delete";
-        method: "GET" | "POST" | "PUT" | "DELETE";
         entity: string;
         path: string;
         protected: boolean;
@@ -1046,9 +1046,9 @@ export declare const appSpecSchema: z.ZodObject<{
         entity?: string | undefined;
     }[];
     apis: {
+        method: "POST" | "GET" | "PUT" | "DELETE";
         id: string;
         operation: "list" | "read" | "create" | "update" | "delete";
-        method: "GET" | "POST" | "PUT" | "DELETE";
         entity: string;
         path: string;
         protected: boolean;

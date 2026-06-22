@@ -14,7 +14,7 @@ export const generateRoute = async (server) => {
             });
         }
         try {
-            const result = compileAppSpec(parsed.data.prompt);
+            const result = await compileAppSpec(parsed.data.prompt);
             return reply.send(result);
         }
         catch (error) {

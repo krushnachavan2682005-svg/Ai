@@ -20,16 +20,17 @@ function incrementFailureCounts(counts, failureTypes) {
         counts[failureType] = (counts[failureType] ?? 0) + 1;
     }
 }
-export function runEvaluation(category = "all") {
+export async function runEvaluation(category = "all") {
     const cases = selectedCases(category);
     const failureTypes = {};
-    const results = cases.map((item) => {
+    const results = [];
+    for (const item of cases) {
         const start = Date.now();
-        const compiled = compileAppSpec(item.prompt);
+        const compiled = await compileAppSpec(item.prompt);
         const latencyMs = Date.now() - start;
         const caseFailureTypes = [...new Set(compiled.validationReport.errors.map((error) => error.code))];
         incrementFailureCounts(failureTypes, caseFailureTypes);
-        return {
+        results.push({
             id: item.id,
             category: item.category,
             prompt: item.prompt,
@@ -45,8 +46,8 @@ export function runEvaluation(category = "all") {
             pageCount: compiled.appSpec.pages.length,
             entityCount: compiled.appSpec.dataModel.length,
             repairHistory: compiled.repairHistory
-        };
-    });
+        });
+    }
     const totalCases = results.length;
     const successCount = results.filter((result) => result.executable && (result.status === "PASS" || result.status === "REPAIRED")).length;
     const repairedCount = results.filter((result) => result.status === "REPAIRED").length;
