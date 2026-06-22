@@ -1,0 +1,7 @@
+{"level":30,"time":1782107263906,"pid":8788,"hostname":"DESKTOP-J1S46FP","msg":"Server listening at http://127.0.0.1:3000"}
+{"level":30,"time":1782107292994,"pid":8788,"hostname":"DESKTOP-J1S46FP","reqId":"req-1","req":{"method":"POST","url":"/evaluate","hostname":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":49355},"msg":"incoming request"}
+{"level":30,"time":1782107293042,"pid":8788,"hostname":"DESKTOP-J1S46FP","reqId":"req-1","res":{"statusCode":200},"responseTime":48.126900002360344,"msg":"request completed"}
+{"level":30,"time":1782107293081,"pid":8788,"hostname":"DESKTOP-J1S46FP","reqId":"req-2","req":{"method":"POST","url":"/generate","hostname":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":49357},"msg":"incoming request"}
+{"level":30,"time":1782107293083,"pid":8788,"hostname":"DESKTOP-J1S46FP","reqId":"req-2","res":{"statusCode":200},"responseTime":1.810300000011921,"msg":"request completed"}
+{"level":30,"time":1782107320146,"pid":8788,"hostname":"DESKTOP-J1S46FP","reqId":"req-3","req":{"method":"POST","url":"/generate","hostname":"127.0.0.1:3000","remoteAddress":"127.0.0.1","remotePort":58866},"msg":"incoming request"}
+{"level":30,"time":1782107320151,"pid":8788,"hostname":"DESKTOP-J1S46FP","reqId":"req-3","res":{"statusCode":200},"responseTime":4.520100001245737,"msg":"request completed"}

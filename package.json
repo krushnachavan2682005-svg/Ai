@@ -1,0 +1,20 @@
+{
+    "name":  "appspec-compiler",
+    "version":  "0.1.0",
+    "private":  true,
+    "description":  "AI Engineer screening MVP that compiles natural language app requirements into validated AppSpec JSON.",
+    "type":  "module",
+    "scripts":  {
+                    "build":  "npm run build --workspaces",
+                    "dev:api":  "npm run dev --workspace @appspec/api",
+                    "dev:web":  "npm run dev --workspace @appspec/web",
+                    "typecheck":  "npm run typecheck --workspaces"
+                },
+    "workspaces":  [
+                       "packages/*",
+                       "apps/*"
+                   ],
+    "devDependencies":  {
+                            "typescript":  "^5.5.4"
+                        }
+}
